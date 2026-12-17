@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Trash2 } from 'lucide-react';
+import { BookOpen, Code2, Pause, Play, Plus, RotateCcw, SkipBack, SkipForward, Trash2 } from 'lucide-react';
 import { CHAPTERS, METHODS, MethodDefinition } from '../data/methodCatalog';
 import extractedNotebooks from '../data/extractedNotebooks.json';
+import { METHOD_THEORIES } from '../data/methodTheories';
 import { compileMathExpr, formatNum } from '../lib/mathParser';
 import {
   DataPoint,
@@ -21,14 +22,16 @@ import {
   solveRootMethod,
 } from '../lib/numericalMethods';
 import { MathPlotCanvas, PlotMarker, PlotPolygon, PlotSegment, PlotSeries } from './MathPlotCanvas';
+import { MathText } from './MathText';
 
 interface NumericalWorkbenchProps {
   selectedMethodId: string;
   onSelectMethod: (id: string) => void;
   exploredMethods: string[];
+  onOpenManualSection: (sectionId: string) => void;
 }
 
-type BottomTab = 'steps' | 'compare' | 'notebook';
+type BottomTab = 'steps' | 'theory' | 'compare' | 'notebook';
 
 interface RawNotebookEntry {
   file: string;
@@ -95,6 +98,7 @@ const DEFAULT_POWER_A = [
 export const NumericalWorkbench: React.FC<NumericalWorkbenchProps> = ({
   selectedMethodId,
   onSelectMethod,
+  onOpenManualSection,
 }) => {
   const activeMethod: MethodDefinition = useMemo(
     () => METHODS.find((m) => m.id === selectedMethodId) ?? METHODS[0],
@@ -102,6 +106,7 @@ export const NumericalWorkbench: React.FC<NumericalWorkbenchProps> = ({
   );
 
   const [bottomTab, setBottomTab] = useState<BottomTab>('steps');
+  const [showRawMarkdown, setShowRawMarkdown] = useState<boolean>(false);
 
   // Regression & Interpolation state
   const [regPoints, setRegPoints] = useState<DataPoint[]>(DEFAULT_REGRESSION_DATA['linear-regression']);
@@ -1482,11 +1487,12 @@ export const NumericalWorkbench: React.FC<NumericalWorkbenchProps> = ({
 
         {/* Bottom Tabbed Telemetry & Notebook Source */}
         <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-1 p-0.5 bg-slate-200/70 rounded-md">
+          <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-1 p-0.5 bg-slate-200/70 rounded-md overflow-x-auto">
               {(
                 [
                   { id: 'steps', label: 'Step-by-Step Table' },
+                  { id: 'theory', label: 'Theory & Algorithm' },
                   { id: 'compare', label: 'Comparison Summary' },
                   { id: 'notebook', label: `Notebook Source (${activeMethod.notebookFiles.length})` },
                 ] as Array<{ id: BottomTab; label: string }>
@@ -1503,6 +1509,20 @@ export const NumericalWorkbench: React.FC<NumericalWorkbenchProps> = ({
                 </button>
               ))}
             </div>
+            {bottomTab === 'notebook' && (
+              <button
+                type="button"
+                onClick={() => setShowRawMarkdown((v) => !v)}
+                className={`px-3 py-1 text-xs font-medium rounded border transition-colors inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                  showRawMarkdown
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>{showRawMarkdown ? 'Showing Raw Markdown' : 'View Raw Markdown'}</span>
+              </button>
+            )}
           </div>
 
           <div className="p-4 overflow-x-auto">
@@ -1744,6 +1764,68 @@ export const NumericalWorkbench: React.FC<NumericalWorkbenchProps> = ({
               </>
             )}
 
+            {bottomTab === 'theory' && (() => {
+              const theory = METHOD_THEORIES[activeMethod.id];
+              if (!theory) return null;
+              return (
+                <div className="space-y-6 max-w-4xl">
+                  <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-slate-200">
+                    <div>
+                      <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                        Objective
+                      </p>
+                      <MathText content={theory.objective} className="mt-1" />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenManualSection(theory.manualSectionId)}
+                      className="px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 border border-sky-200 rounded-md hover:bg-sky-100 inline-flex items-center gap-1.5 whitespace-nowrap cursor-pointer"
+                    >
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>Read in Lab Manual</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                      Mathematical Theory & Derivation
+                    </h4>
+                    <MathText content={theory.theoryMarkdown} />
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2 border-t border-slate-200">
+                    <div>
+                      <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+                        Step-by-Step Algorithm
+                      </h4>
+                      <ol className="space-y-1.5 text-xs text-slate-700 leading-relaxed">
+                        {theory.algorithmSteps.map((step, i) => (
+                          <li key={i} className="flex gap-2">
+                            <span className="font-mono text-slate-400 shrink-0">{i + 1}.</span>
+                            <span>{step}</span>
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                          Conditions & Order of Error
+                        </h4>
+                        <MathText content={theory.conditionsAndError} className="text-xs" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">
+                          Common Pitfalls
+                        </h4>
+                        <p className="text-xs text-slate-700 leading-relaxed">{theory.pitfalls}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })()}
+
             {bottomTab === 'compare' && (
               <div className="space-y-3">
                 {activeMethod.chapter === 'integration' ? (
@@ -1785,27 +1867,24 @@ export const NumericalWorkbench: React.FC<NumericalWorkbenchProps> = ({
             )}
 
             {bottomTab === 'notebook' && (
-              <div className="space-y-5">
+              <div className="space-y-6">
                 {activeMethod.notebookFiles.map((fileName) => {
                   const nb = NOTEBOOK_MAP.get(fileName);
                   if (!nb) return null;
                   return (
-                    <div key={fileName} className="space-y-3 border-b border-slate-200 pb-5 last:border-b-0">
+                    <div key={fileName} className="space-y-3 border-b border-slate-200 pb-6 last:border-b-0">
                       <p className="text-xs font-mono font-semibold text-sky-700">
                         Source Notebook: {fileName}
                       </p>
-                      {nb.cells.slice(0, 4).map((cell, idx) =>
+                      {nb.cells.map((cell, idx) =>
                         cell.type === 'markdown' ? (
-                          <pre
-                            key={idx}
-                            className="text-xs font-sans text-slate-700 whitespace-pre-wrap bg-slate-50 p-3 rounded border border-slate-200"
-                          >
-                            {cell.source}
-                          </pre>
+                          <div key={idx} className="bg-white p-4 rounded border border-slate-200">
+                            <MathText content={cell.source} showRawMarkdown={showRawMarkdown} />
+                          </div>
                         ) : (
                           <pre
                             key={idx}
-                            className="text-xs font-mono text-slate-100 bg-slate-900 p-3.5 rounded overflow-x-auto leading-relaxed"
+                            className="text-xs font-mono text-slate-50 bg-slate-950 border border-slate-700 p-3.5 rounded overflow-x-auto leading-relaxed"
                           >
                             <code>{cell.source}</code>
                           </pre>

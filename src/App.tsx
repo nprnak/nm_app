@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CompareSuiteView } from './components/CompareSuiteView';
+import { LabManualView } from './components/LabManualView';
 import { NumericalWorkbench } from './components/NumericalWorkbench';
 import { PythonLabsView } from './components/PythonLabsView';
 import { RoadmapView } from './components/RoadmapView';
@@ -12,6 +13,7 @@ export default function App() {
   const [activeSection, setActiveSection] = useState<AppSection>('roadmap');
   const [selectedPythonModule, setSelectedPythonModule] = useState<string>('01');
   const [selectedMethodId, setSelectedMethodId] = useState<string>('linear-regression');
+  const [selectedManualSectionId, setSelectedManualSectionId] = useState<string>('overview');
 
   const [completedModules, setCompletedModules] = useState<string[]>(() => {
     try {
@@ -62,9 +64,15 @@ export default function App() {
     });
   };
 
+  const openManualSection = (sectionId: string) => {
+    setSelectedManualSectionId(sectionId);
+    setActiveSection('manual');
+  };
+
   const handleResetWorkspace = () => {
     setSelectedPythonModule('01');
     setSelectedMethodId('linear-regression');
+    setSelectedManualSectionId('overview');
     setCompletedModules([]);
     setExploredMethods([]);
     setActiveSection('roadmap');
@@ -99,6 +107,7 @@ export default function App() {
               markMethodExplored(id);
               setActiveSection('numerical');
             }}
+            onOpenManualSection={openManualSection}
           />
         )}
 
@@ -112,6 +121,7 @@ export default function App() {
               markMethodExplored(selectedMethodId);
               setActiveSection('numerical');
             }}
+            onOpenManualSection={openManualSection}
           />
         )}
 
@@ -120,16 +130,32 @@ export default function App() {
             selectedMethodId={selectedMethodId}
             onSelectMethod={markMethodExplored}
             exploredMethods={exploredMethods}
+            onOpenManualSection={openManualSection}
           />
         )}
 
         {activeSection === 'compare' && <CompareSuiteView />}
+
+        {activeSection === 'manual' && (
+          <LabManualView
+            selectedSectionId={selectedManualSectionId}
+            onSelectSection={setSelectedManualSectionId}
+            onOpenNumericalMethod={(id) => {
+              markMethodExplored(id);
+              setActiveSection('numerical');
+            }}
+            onOpenPythonModule={(id) => {
+              setSelectedPythonModule(id);
+              setActiveSection('python');
+            }}
+          />
+        )}
       </div>
 
       <footer className="border-t border-slate-200 bg-white py-4 px-6 mt-12">
         <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4 text-xs text-slate-500">
           <span>Numerical Methods Lab · Interactive Python & Computational Mathematics Curriculum</span>
-          <span>19 Python Modules · 6 Numerical Method Chapters</span>
+          <span>19 Python Modules · 6 Numerical Method Chapters · 131-Page Lab Manual</span>
         </div>
       </footer>
     </div>

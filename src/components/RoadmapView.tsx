@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowRight, BookOpen, Calculator, CheckCircle2, Layers } from 'lucide-react';
+import { ArrowRight, BookOpen, Calculator, CheckCircle2, FileText, Layers } from 'lucide-react';
 import { CHAPTERS, METHODS, ChapterId } from '../data/methodCatalog';
 import { PYTHON_MODULES, PYTHON_STAGES } from '../data/pythonCurriculum';
+import { MANUAL_SECTIONS } from './LabManualView';
 import { AppSection } from './TopBar';
 
 interface RoadmapViewProps {
@@ -10,6 +11,7 @@ interface RoadmapViewProps {
   onNavigateSection: (section: AppSection) => void;
   onOpenPythonModule: (moduleId: string) => void;
   onOpenNumericalMethod: (methodId: string) => void;
+  onOpenManualSection: (sectionId: string) => void;
 }
 
 export const RoadmapView: React.FC<RoadmapViewProps> = ({
@@ -18,6 +20,7 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
   onNavigateSection,
   onOpenPythonModule,
   onOpenNumericalMethod,
+  onOpenManualSection,
 }) => {
   const totalPython = PYTHON_MODULES.length;
   const totalMethods = METHODS.length;
@@ -235,6 +238,110 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Track 3: Complete Lab Manual & ENSH 202 Syllabus Additions */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-3">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+              <FileText className="w-3.5 h-3.5 text-sky-600" />
+              <span>Track 03 · 131-Page Course Textbook, Theories & Appendices</span>
+            </div>
+            <h2 className="text-xl font-bold text-slate-900 mt-1">
+              Lab Manual, Advanced Syllabus (Labs 33–56) & Viva Prep
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onNavigateSection('manual')}
+            className="text-sm font-medium text-sky-700 hover:text-sky-800 inline-flex items-center gap-1 cursor-pointer"
+          >
+            <span>Open Full 131-Page Manual</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+            <div>
+              <p className="text-xs text-slate-500 mb-1">Parts A & B · Pages 5–35</p>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">
+                Python & Scientific Libraries Manual
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Complete written objectives, theory, tested programs, and outputs for Python Labs 1–14
+                (including exception handling) and Library Labs 1–5 (Matplotlib, SciPy, NumPy, Pandas).
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenManualSection('py-1')}
+              className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-sky-700 hover:text-sky-800 flex items-center justify-between cursor-pointer"
+            >
+              <span>Read Parts A & B</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+            <div>
+              <p className="text-xs text-slate-500 mb-1">Part D · Pages 84–125</p>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">
+                ENSH 202 Syllabus Additions (Labs 33–56)
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Covers {MANUAL_SECTIONS.filter((s) => s.part.includes('Part D')).length} additional labs:
+                Crout, Jacobi, Gauss-Seidel, Inverse Power, Stirling/Bessel, Cubic Spline, Romberg,
+                Gauss-Legendre, Shooting BVP, Laplace/Poisson, Heat & Wave PDEs.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenManualSection('num-33')}
+              className="mt-4 pt-3 border-t border-slate-100 text-xs font-semibold text-sky-700 hover:text-sky-800 flex items-center justify-between cursor-pointer"
+            >
+              <span>Explore Labs 33–56</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between">
+            <div>
+              <p className="text-xs text-slate-500 mb-1">Appendices A, B & C · Pages 126–131</p>
+              <h3 className="text-base font-semibold text-slate-900 mb-2">
+                Formula Sheet, Debugging & Viva Questions
+              </h3>
+              <p className="text-xs text-slate-600 leading-relaxed">
+                Quick-reference formula table with error orders across all 56 labs, real Python & numerical
+                bug fixes, and oral viva review questions.
+              </p>
+            </div>
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center gap-4 text-xs font-semibold text-sky-700">
+              <button
+                type="button"
+                onClick={() => onOpenManualSection('app-a')}
+                className="hover:text-sky-800 cursor-pointer"
+              >
+                Formula Sheet
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenManualSection('app-b')}
+                className="hover:text-sky-800 cursor-pointer"
+              >
+                Error Guide
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenManualSection('app-c')}
+                className="hover:text-sky-800 cursor-pointer"
+              >
+                Viva Q&A
+              </button>
+            </div>
+          </div>
         </div>
       </section>
     </div>

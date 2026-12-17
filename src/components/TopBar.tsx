@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type AppSection = 'roadmap' | 'python' | 'numerical' | 'compare';
+export type AppSection = 'roadmap' | 'python' | 'numerical' | 'compare' | 'manual';
 
 interface TopBarProps {
   activeSection: AppSection;
@@ -18,6 +18,7 @@ export const TopBar: React.FC<TopBarProps> = ({
     { id: 'python', label: 'Python Labs' },
     { id: 'numerical', label: 'Numerical Lab' },
     { id: 'compare', label: 'Compare Suite' },
+    { id: 'manual', label: 'Lab Manual' },
   ];
 
   return (
