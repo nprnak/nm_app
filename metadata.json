@@ -1,0 +1,8 @@
+{
+  "name": "Numerical Methods Lab",
+  "description": "Interactive scientific workbench for curve fitting, root finding, interpolation, numerical integration, linear algebra, ODEs, and Python lab exercises.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
